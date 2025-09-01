@@ -1,0 +1,187 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+class Program
+{
+    static Dictionary<string, string> diccionario = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+    
+    static void Main(string[] args)
+    {
+        InicializarDiccionario();
+        MostrarMenu();
+    }
+    
+    static void InicializarDiccionario()
+    {
+        // Palabras base español -> inglés
+        diccionario.Add("tiempo", "time");
+        diccionario.Add("persona", "person");
+        diccionario.Add("año", "year");
+        diccionario.Add("camino", "way");
+        diccionario.Add("forma", "way");
+        diccionario.Add("día", "day");
+        diccionario.Add("cosa", "thing");
+        diccionario.Add("hombre", "man");
+        diccionario.Add("mundo", "world");
+        diccionario.Add("vida", "life");
+        diccionario.Add("mano", "hand");
+        diccionario.Add("parte", "part");
+        diccionario.Add("niño", "child");
+        diccionario.Add("niña", "child");
+        diccionario.Add("ojo", "eye");
+        diccionario.Add("mujer", "woman");
+        diccionario.Add("lugar", "place");
+        diccionario.Add("trabajo", "work");
+        diccionario.Add("semana", "week");
+        diccionario.Add("caso", "case");
+        diccionario.Add("punto", "point");
+        diccionario.Add("tema", "point");
+        diccionario.Add("gobierno", "government");
+        diccionario.Add("empresa", "company");
+        diccionario.Add("compañía", "company");
+        
+        // También agregamos las inversas para traducción bidireccional
+        foreach (var item in diccionario.ToList())
+        {
+            if (!diccionario.ContainsKey(item.Value))
+            {
+                diccionario.Add(item.Value, item.Key);
+            }
+        }
+    }
+    
+    static void MostrarMenu()
+    {
+        while (true)
+        {
+            Console.Clear();
+            Console.WriteLine("==================== MENÚ ====================");
+            Console.WriteLine("1. Traducir una frase");
+            Console.WriteLine("2. Agregar palabras al diccionario");
+            Console.WriteLine("0. Salir");
+            Console.WriteLine("\nSeleccione una opción: ");
+            
+            string opcion = Console.ReadLine();
+            
+            switch (opcion)
+            {
+                case "1":
+                    TraducirFrase();
+                    break;
+                case "2":
+                    AgregarPalabra();
+                    break;
+                case "0":
+                    Console.WriteLine("¡Hasta luego!");
+                    return;
+                default:
+                    Console.WriteLine("Opción no válida. Presione cualquier tecla para continuar...");
+                    Console.ReadKey();
+                    break;
+            }
+        }
+    }
+    
+    static void TraducirFrase()
+    {
+        Console.Clear();
+        Console.WriteLine("=== TRADUCIR FRASE ===");
+        Console.WriteLine("Ingrese la frase a traducir:");
+        string frase = Console.ReadLine();
+        
+        if (string.IsNullOrWhiteSpace(frase))
+        {
+            Console.WriteLine("No se ingresó ninguna frase.");
+            Console.WriteLine("Presione cualquier tecla para continuar...");
+            Console.ReadKey();
+            return;
+        }
+        
+        string[] palabras = frase.Split(' ');
+        string fraseTraducida = "";
+        
+        foreach (string palabra in palabras)
+        {
+            // Limpiar la palabra de signos de puntuación
+            string palabraLimpia = LimpiarPalabra(palabra);
+            
+            if (diccionario.ContainsKey(palabraLimpia))
+            {
+                // Mantener la capitalización original si la palabra empieza con mayúscula
+                string traduccion = diccionario[palabraLimpia];
+                if (char.IsUpper(palabra[0]))
+                {
+                    traduccion = char.ToUpper(traduccion[0]) + traduccion.Substring(1);
+                }
+                
+                // Reemplazar la palabra limpia con la traducción manteniendo puntuación
+                fraseTraducida += palabra.Replace(palabraLimpia, traduccion) + " ";
+            }
+            else
+            {
+                fraseTraducida += palabra + " ";
+            }
+        }
+        
+        Console.WriteLine("\nTraducción:");
+        Console.WriteLine(fraseTraducida.Trim());
+        Console.WriteLine("\nPresione cualquier tecla para continuar...");
+        Console.ReadKey();
+    }
+    
+    static string LimpiarPalabra(string palabra)
+    {
+        // Remover signos de puntuación al final de la palabra
+        char[] signosPuntuacion = { '.', ',', ';', ':', '!', '?', ')', ']', '}' };
+        char[] signosInicio = { '(', '[', '{' };
+        
+        // Remover signos del final
+        while (palabra.Length > 0 && signosPuntuacion.Contains(palabra[palabra.Length - 1]))
+        {
+            palabra = palabra.Substring(0, palabra.Length - 1);
+        }
+        
+        // Remover signos del inicio
+        while (palabra.Length > 0 && signosInicio.Contains(palabra[0]))
+        {
+            palabra = palabra.Substring(1);
+        }
+        
+        return palabra.ToLower();
+    }
+    
+    static void AgregarPalabra()
+    {
+        Console.Clear();
+        Console.WriteLine("=== AGREGAR PALABRA AL DICCIONARIO ===");
+        
+        Console.WriteLine("Ingrese la palabra en español:");
+        string palabraEspanol = Console.ReadLine().Trim().ToLower();
+        
+        Console.WriteLine("Ingrese la traducción en inglés:");
+        string palabraIngles = Console.ReadLine().Trim().ToLower();
+        
+        if (string.IsNullOrWhiteSpace(palabraEspanol) || string.IsNullOrWhiteSpace(palabraIngles))
+        {
+            Console.WriteLine("Error: No se pueden agregar palabras vacías.");
+        }
+        else if (diccionario.ContainsKey(palabraEspanol))
+        {
+            Console.WriteLine($"Error: La palabra '{palabraEspanol}' ya existe en el diccionario.");
+        }
+        else
+        {
+            diccionario.Add(palabraEspanol, palabraIngles);
+            // También agregar la traducción inversa si no existe
+            if (!diccionario.ContainsKey(palabraIngles))
+            {
+                diccionario.Add(palabraIngles, palabraEspanol);
+            }
+            Console.WriteLine($"Palabra '{palabraEspanol}' -> '{palabraIngles}' agregada correctamente.");
+        }
+        
+        Console.WriteLine("Presione cualquier tecla para continuar...");
+        Console.ReadKey();
+    }
+}
